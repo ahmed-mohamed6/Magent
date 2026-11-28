@@ -12,6 +12,7 @@ dependencies = [
     "langchain>=1.4.3",
     "langchain-openrouter>=0.2.9",
     "langgraph>=1.2.14",
+    "pyyaml>=6.0",
 ]
 
 [project.scripts]

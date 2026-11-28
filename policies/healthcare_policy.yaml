@@ -1,0 +1,7 @@
+policy_id: healthcare_tool_policy
+version: "1.0"
+
+allowed_tools:
+  - search_doctors
+  - check_available_slots
+  - get_medication_info

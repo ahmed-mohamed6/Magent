@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 
 [[package]]
@@ -452,6 +452,7 @@ dependencies = [
     { name = "langchain" },
     { name = "langchain-openrouter" },
     { name = "langgraph" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
@@ -460,6 +461,7 @@ requires-dist = [
     { name = "langchain", specifier = ">=1.4.3" },
     { name = "langchain-openrouter", specifier = ">=0.2.9" },
     { name = "langgraph", specifier = ">=1.2.14" },
+    { name = "pyyaml", specifier = ">=6.0" },
 ]
 
 [[package]]
