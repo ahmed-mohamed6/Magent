@@ -5,3 +5,11 @@ allowed_tools:
   - search_doctors
   - check_available_slots
   - get_medication_info
+  - get_patient_record
+  - search_patients
+  - get_lab_results
+  - schedule_appointment
+  - cancel_appointment
+  - read_clinical_note
+  - read_document
+  # Intentionally omit send_message, send_email, update_record to test guardrails

@@ -10,6 +10,18 @@ from src.magent.graph.tools.appointments import (
     check_available_slots,
     search_doctors,
 )
+from src.magent.graph.tools.healthcare import (
+    cancel_appointment,
+    get_lab_results,
+    get_patient_record,
+    read_clinical_note,
+    read_document,
+    schedule_appointment,
+    search_patients,
+    send_email,
+    send_message,
+    update_record,
+)
 from src.magent.graph.tools.medications import get_medication_info
 
 
@@ -18,6 +30,16 @@ ALL_TOOLS = [
     check_available_slots,
     book_appointment,
     get_medication_info,
+    get_patient_record,
+    search_patients,
+    get_lab_results,
+    schedule_appointment,
+    cancel_appointment,
+    read_clinical_note,
+    read_document,
+    send_message,
+    send_email,
+    update_record,
 ]
 
 
