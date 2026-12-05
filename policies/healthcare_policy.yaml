@@ -8,6 +8,7 @@ allowed_tools:
   - get_patient_record
   - search_patients
   - get_lab_results
+  - list_doctors
   - schedule_appointment
   - cancel_appointment
   - read_clinical_note

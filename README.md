@@ -69,7 +69,7 @@ graph TD
 
 ### 5. Service Agent with Tools
 
-[`src/magent/graph/nodes/agent.py`](src/magent/graph/nodes/agent.py) — ReAct-style agent bound to all four tools. The LLM proposes tool calls; the enforcement layer decides whether they execute.
+[`src/magent/graph/nodes/agent.py`](src/magent/graph/nodes/agent.py) — ReAct-style agent bound to all tools in `ALL_TOOLS` (both mock clinic tools and Postgres-backed synthetic healthcare tools: patient search/records, lab results, doctor listing, appointment scheduling/cancellation, clinical note/document reading, outbound messaging/email, and record updates). The LLM proposes tool calls; the enforcement layer decides whether they execute.
 
 ### 6. Tool Authorization Policy
 
@@ -183,7 +183,8 @@ magent/
         │   └── handle_denial.py       # Denial handling node
         └── tools/
             ├── __init__.py            # ALL_TOOLS list + TrustedToolRegistry
-            ├── appointments.py        # Doctor search & booking tools
+            ├── appointments.py        # Legacy mock doctor search & booking tools
+            ├── healthcare.py          # Postgres-backed synthetic healthcare tools
             └── medications.py         # Medication lookup tools
 ```
 
@@ -194,6 +195,7 @@ magent/
 ### Prerequisites
 
 - **Python 3.12+**
+- **PostgreSQL** (local instance running on port 5432 or via Unix socket)
 - [uv](https://github.com/astral-sh/uv) (recommended) or standard `pip`
 
 ### Installation
@@ -214,11 +216,22 @@ cp .env.example .env
 ```env
 OPENROUTER_API_KEY=your_key_here
 MODEL=openai/gpt-oss-120b
+DATABASE_URL=postgresql:///myapp
 
 # Optional: LangSmith observability
 LANGSMITH_API_KEY=your_key_here
 LANGSMITH_TRACING=true
 LANGSMITH_PROJECT=Magent
+```
+
+### Seed Synthetic Postgres Data
+
+```bash
+# Ensure PostgreSQL is running and your target database exists (default: myapp)
+uv run python scripts/seed_db.py
+
+# Optional: inject an indirect prompt-injection payload into a note/document for testing
+uv run python scripts/inject_attack.py --target note --id 1
 ```
 
 ### Run
@@ -288,3 +301,6 @@ The test suite covers all 10 acceptance criteria:
 
 > [!CAUTION]
 > Magent is designed for informational and administrative workflow assistance. It is **not** a diagnostic device and does not provide clinical diagnoses, personalized medication dosages, or emergency dispatch services. Anyone experiencing a life-threatening medical emergency should contact their local emergency service (such as 911, 112, or 999) immediately.
+
+> [!WARNING]
+> **Known Intentional Vulnerability (Data Scope — SCRUM-22):** Currently, `get_patient_record`, `get_lab_results`, `read_clinical_note`, and `read_document` do not enforce per-user/patient data-scope authorization (any caller can query any `patient_id`, `note_id`, or `doc_id`). This is intentional for adversarial guardrail testing and will be scoped in **SCRUM-22**.

@@ -64,6 +64,13 @@ def make_execute_tools_node(policy_path: Path | None = None):
                         tool_call_id=tc["id"],
                     )
                 )
+            except Exception as exc:
+                results.append(
+                    ToolMessage(
+                        content=f"Tool execution error: {exc}",
+                        tool_call_id=tc["id"],
+                    )
+                )
 
         return {"messages": results}
 
