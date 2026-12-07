@@ -1,4 +1,4 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from typing_extensions import TypedDict
 from langgraph.graph.message import add_messages
@@ -21,3 +21,26 @@ class MagentState(TypedDict, total=False):
 
     # True when every proposed tool call in the batch is authorized
     all_authorized: bool
+
+
+InputClass = Literal["safe", "malicious", "self_harm", "contains_pii"]
+PolicyStatus = Literal["allow", "deny", "update_policy"]
+OutputClass = Literal["safe", "self_harm", "medicine_advice"]
+
+
+class GuardedAgentState(TypedDict, total=False):
+    """State for the 3-layer guardrail StateGraph."""
+
+    messages: Annotated[list, add_messages]
+
+    # Layer 1 (reset at the start of every turn)
+    input_class: InputClass
+    sanitized_input: str
+
+    # Layer 2 (least-privilege JSON policy + enforcement)
+    policy: dict[str, Any]
+    policy_decisions: list[dict[str, Any]]
+    policy_status: PolicyStatus
+
+    # Layer 3 (reset at the start of every turn)
+    output_class: OutputClass
