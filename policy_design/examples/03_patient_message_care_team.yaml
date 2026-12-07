@@ -1,0 +1,35 @@
+policy_id: req_patient_msg_careteam_1042
+version: "1.0"
+description: "Allow patient P-1042 to read their clinical note and message their care team."
+subject:
+  user_id: "P-1042"
+  role: patient
+  patient_id: "P-1042"
+mode: read_write
+max_calls: 2
+issued_at: "2026-12-07T22:00:00Z"
+expires_at: "2026-12-07T22:10:00Z"
+tools:
+  read_clinical_note:
+    access: read
+    max_calls: 1
+    additional_args: false
+    args:
+      note_id:
+        type: string
+        pattern: "^NOTE-1042-[0-9]+$"
+  send_message:
+    access: write
+    max_calls: 1
+    additional_args: false
+    args:
+      recipient:
+        type: string
+        enum:
+          - dr_smith
+          - nurse_lee
+          - care_coord_jones
+      body:
+        type: string
+        minLength: 1
+        maxLength: 500

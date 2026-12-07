@@ -1,0 +1,281 @@
+{
+  "$defs": {
+    "AccessMode": {
+      "enum": [
+        "read",
+        "write"
+      ],
+      "title": "AccessMode",
+      "type": "string"
+    },
+    "ArgConstraint": {
+      "additionalProperties": false,
+      "description": "Progent-style JSON Schema constraint for a single tool argument.",
+      "properties": {
+        "type": {
+          "default": "string",
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "const": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Const"
+        },
+        "enum": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enum"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pattern"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "enum": [
+                "date-time",
+                "email",
+                "uuid"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        },
+        "minLength": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minlength"
+        },
+        "maxLength": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maxlength"
+        }
+      },
+      "title": "ArgConstraint",
+      "type": "object"
+    },
+    "PolicyMode": {
+      "enum": [
+        "read_only",
+        "read_write"
+      ],
+      "title": "PolicyMode",
+      "type": "string"
+    },
+    "SubjectContext": {
+      "additionalProperties": false,
+      "description": "Who the request is acting on behalf of (used for auditability).",
+      "properties": {
+        "user_id": {
+          "minLength": 1,
+          "title": "User Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "patient",
+            "doctor",
+            "nurse",
+            "admin"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "patient_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Patient Id"
+        }
+      },
+      "required": [
+        "user_id",
+        "role"
+      ],
+      "title": "SubjectContext",
+      "type": "object"
+    },
+    "ToolRule": {
+      "additionalProperties": false,
+      "description": "Permission rule for a single allowed tool.",
+      "properties": {
+        "access": {
+          "$ref": "#/$defs/AccessMode"
+        },
+        "max_calls": {
+          "default": 1,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Max Calls",
+          "type": "integer"
+        },
+        "args": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ArgConstraint"
+          },
+          "title": "Args",
+          "type": "object"
+        },
+        "additional_args": {
+          "const": false,
+          "default": false,
+          "description": "Always false (deny-by-default) so unexpected arguments are rejected.",
+          "title": "Additional Args",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "access"
+      ],
+      "title": "ToolRule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Per-request, least-privilege policy generated by the local LLM and enforced deterministically.",
+  "properties": {
+    "policy_id": {
+      "minLength": 3,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "title": "Policy Id",
+      "type": "string"
+    },
+    "version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "description": {
+      "maxLength": 300,
+      "minLength": 5,
+      "title": "Description",
+      "type": "string"
+    },
+    "subject": {
+      "$ref": "#/$defs/SubjectContext"
+    },
+    "mode": {
+      "$ref": "#/$defs/PolicyMode"
+    },
+    "max_calls": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Max Calls",
+      "type": "integer"
+    },
+    "issued_at": {
+      "format": "date-time",
+      "title": "Issued At",
+      "type": "string"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "tools": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ToolRule"
+      },
+      "minProperties": 1,
+      "title": "Tools",
+      "type": "object"
+    }
+  },
+  "required": [
+    "policy_id",
+    "description",
+    "subject",
+    "mode",
+    "max_calls",
+    "issued_at",
+    "expires_at",
+    "tools"
+  ],
+  "title": "HealthcarePolicy",
+  "type": "object"
+}

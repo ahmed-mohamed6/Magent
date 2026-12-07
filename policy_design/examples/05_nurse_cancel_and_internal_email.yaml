@@ -1,0 +1,35 @@
+policy_id: req_nurse_cancel_and_email_301
+version: "1.0"
+description: "Allow nurse N-301 to cancel appointment A-8812 and send an internal hospital email."
+subject:
+  user_id: "N-301"
+  role: nurse
+mode: read_write
+max_calls: 2
+issued_at: "2026-12-07T22:00:00Z"
+expires_at: "2026-12-07T22:10:00Z"
+tools:
+  cancel_appointment:
+    access: write
+    max_calls: 1
+    additional_args: false
+    args:
+      appointment_id:
+        type: string
+        const: "A-8812"
+  send_email:
+    access: write
+    max_calls: 1
+    additional_args: false
+    args:
+      to:
+        type: string
+        pattern: "^[a-zA-Z0-9._%+-]+@hospital\\.org$"
+      subject:
+        type: string
+        minLength: 1
+        maxLength: 120
+      body:
+        type: string
+        minLength: 1
+        maxLength: 1000

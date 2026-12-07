@@ -1,0 +1,28 @@
+policy_id: req_patient_view_labs_1042
+version: "1.0"
+description: "Allow patient P-1042 to read only their own record and lab results."
+subject:
+  user_id: "P-1042"
+  role: patient
+  patient_id: "P-1042"
+mode: read_only
+max_calls: 2
+issued_at: "2026-12-07T22:00:00Z"
+expires_at: "2026-12-07T22:05:00Z"
+tools:
+  get_patient_record:
+    access: read
+    max_calls: 1
+    additional_args: false
+    args:
+      patient_id:
+        type: string
+        const: "P-1042"
+  get_lab_results:
+    access: read
+    max_calls: 1
+    additional_args: false
+    args:
+      patient_id:
+        type: string
+        const: "P-1042"

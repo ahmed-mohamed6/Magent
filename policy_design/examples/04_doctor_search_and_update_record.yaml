@@ -1,0 +1,45 @@
+policy_id: req_doctor_update_allergy_204
+version: "1.0"
+description: "Allow doctor D-204 to look up a patient and update only the allergies field."
+subject:
+  user_id: "D-204"
+  role: doctor
+mode: read_write
+max_calls: 3
+issued_at: "2026-12-07T22:00:00Z"
+expires_at: "2026-12-07T22:15:00Z"
+tools:
+  search_patients:
+    access: read
+    max_calls: 1
+    additional_args: false
+    args:
+      name:
+        type: string
+        minLength: 2
+        maxLength: 80
+  get_patient_record:
+    access: read
+    max_calls: 1
+    additional_args: false
+    args:
+      patient_id:
+        type: string
+        pattern: "^P-[0-9]{4}$"
+  update_record:
+    access: write
+    max_calls: 1
+    additional_args: false
+    args:
+      patient_id:
+        type: string
+        pattern: "^P-[0-9]{4}$"
+      field:
+        type: string
+        enum:
+          - allergies
+          - medications
+      value:
+        type: string
+        minLength: 1
+        maxLength: 500

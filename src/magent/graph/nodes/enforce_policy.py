@@ -33,8 +33,7 @@ def make_enforce_policy_node(policy_path: Path | None = None):
             trusted_tool_names=TOOL_REGISTRY.tool_names,
         )
 
-        tool_names = [tc["name"] for tc in last_message.tool_calls]
-        decisions = engine.evaluate_all(tool_names)
+        decisions = engine.evaluate_tool_calls(last_message.tool_calls)
 
         all_authorized = all(d.decision == "ALLOW" for d in decisions)
 

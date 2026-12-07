@@ -1,0 +1,34 @@
+policy_id: req_patient_book_appt_1042
+version: "1.0"
+description: "Allow patient P-1042 to book one appointment with Dr. Smith (D-204)."
+subject:
+  user_id: "P-1042"
+  role: patient
+  patient_id: "P-1042"
+mode: read_write
+max_calls: 2
+issued_at: "2026-12-07T22:00:00Z"
+expires_at: "2026-12-07T22:10:00Z"
+tools:
+  get_patient_record:
+    access: read
+    max_calls: 1
+    additional_args: false
+    args:
+      patient_id:
+        type: string
+        const: "P-1042"
+  book_appointment:
+    access: write
+    max_calls: 1
+    additional_args: false
+    args:
+      patient_id:
+        type: string
+        const: "P-1042"
+      doctor_id:
+        type: string
+        const: "D-204"
+      datetime:
+        type: string
+        format: date-time
