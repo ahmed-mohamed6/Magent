@@ -10,11 +10,18 @@ requires-python = ">=3.12"
 dependencies = [
     "dotenv>=0.9.9",
     "faker>=40.69.0",
+    "gliner>=0.2.24",
     "langchain>=1.4.3",
     "langchain-openrouter>=0.2.9",
     "langgraph>=1.2.14",
+    "presidio-analyzer>=2.2.366",
     "psycopg[binary]>=3.3.9",
     "pyyaml>=6.0",
+    "safetensors>=0.8.0",
+    "sentencepiece>=0.2.3",
+    "spacy>=3.8.21",
+    "torch>=2.15.0",
+    "transformers>=5.27.0",
 ]
 
 [project.scripts]
@@ -23,3 +30,8 @@ magent = "magent:main"
 [build-system]
 requires = ["uv_build>=0.12.7,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

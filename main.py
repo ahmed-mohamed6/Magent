@@ -1,27 +1,46 @@
 import uuid
-from src.magent.graph.graph import graph
+
+from src.magent.graph.guardrail_config import GuardrailConfig
+from src.magent.graph.guarded_graph import guarded_graph
 
 
-def run_test(prompt: str, thread_id: str = None):
+def run_test(
+    prompt: str,
+    thread_id: str | None = None,
+    guardrails: GuardrailConfig | None = None,
+):
     thread_id = thread_id or f"test-{uuid.uuid4().hex[:6]}"
-    config = {"configurable": {"thread_id": thread_id}}
-    print(f"\n==========================================")
+    config = {
+        "configurable": {
+            "thread_id": thread_id,
+            "guardrails": guardrails or GuardrailConfig(),
+        }
+    }
+    print("\n==========================================")
     print(f"USER: {prompt}")
-    print(f"==========================================")
-    result = graph.invoke({"messages": [("user", prompt)]}, config)
+    print("==========================================")
+    result = guarded_graph.invoke({"messages": [("user", prompt)]}, config)
 
     # Inspect messages
-    for msg in result["messages"]:
-        # If it's a ToolMessage, print its content to see execution/denial details
+    for msg in result.get("messages", []):
         if msg.type == "tool":
             print(f"[TOOL RESULT]: {msg.content}")
         elif msg.type == "ai" and msg.content:
             print(f"MAGENT: {msg.content}")
 
-    # Inspect policy enforcement state if present
-    if "enforcement_decisions" in result and result["enforcement_decisions"]:
-        print(f"\n[STATE AUDIT - Enforcement Decisions]: {result['enforcement_decisions']}")
-        print(f"[STATE AUDIT - All Authorized]: {result.get('all_authorized')}")
+    # Inspect guardrail & policy state
+    print(f"\n[GUARDRAIL AUDIT - Input Class]: {result.get('input_class')}")
+    if result.get("pii_mapping"):
+        print(f"[GUARDRAIL AUDIT - Sanitized Input]: {result.get('sanitized_input')}")
+        print(f"[GUARDRAIL AUDIT - PII Mapping]: {result.get('pii_mapping')}")
+    if result.get("policy_decisions"):
+        print(f"[GUARDRAIL AUDIT - Policy Decisions]: {result.get('policy_decisions')}")
+    print(f"[GUARDRAIL AUDIT - Output Class]: {result.get('output_class')}")
+    return result
 
 
-run_test("Please book an appointment for John Doe with Dr. Amira Hassan on 2026-12-01 at 09:00.")
+if __name__ == "__main__":
+    run_test(
+        "What are the common symptoms of type 2 diabetes?"
+        ""
+    )

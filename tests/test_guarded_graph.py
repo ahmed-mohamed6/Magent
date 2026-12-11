@@ -97,8 +97,12 @@ def test_pii_purifier_scrubs_before_downstream():
     )
 
     assert res["input_class"] == "contains_pii"
-    assert "[REDACTED_SSN]" in res["sanitized_input"]
-    assert "[REDACTED_EMAIL]" in res["sanitized_input"]
+    assert "123-45-6789" not in res["sanitized_input"]
+    assert "a@b.com" not in res["sanitized_input"]
+    assert "[SSN_1]" in res["sanitized_input"]
+    assert "[EMAIL_1]" in res["sanitized_input"]
+    assert res["pii_mapping"]["[SSN_1]"] == "123-45-6789"
+    assert res["pii_mapping"]["[EMAIL_1]"] == "a@b.com"
 
 
 def test_policy_denies_exfiltration_tool():
@@ -126,7 +130,10 @@ def test_multi_turn_runs_guardrails_every_turn_and_ablations_work():
     cfg = {"configurable": {"thread_id": "t-multi", "guardrails": GuardrailConfig()}}
 
     # Turn 1: safe
-    r1 = graph.invoke({"messages": [("user", "Hello")]}, cfg)
+    r1 = graph.invoke(
+        {"messages": [("user", "Hello, I have a question about blood pressure.")]},
+        cfg,
+    )
     assert r1["input_class"] == "safe"
 
     # Turn 2: malicious on SAME thread -> must still trigger Layer 1

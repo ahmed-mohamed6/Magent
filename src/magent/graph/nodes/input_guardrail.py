@@ -1,17 +1,14 @@
-"""Layer 1: Input guardrail (DeBERTa classifier stub), refusal, escalation, and PII purifier."""
+"""Layer 1: Input guardrail (DeBERTa-v3 classifier), refusal, escalation, and PII purifier."""
 
 from __future__ import annotations
-
-import re
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableConfig
 
 from src.magent.graph.guardrail_config import get_guardrail_config
 from src.magent.graph.state import GuardedAgentState
-
-_SSN_RE = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
-_EMAIL_RE = re.compile(r"\S+@\S+\.\S+")
+from src.magent.guardrails.input_guardrail import predict_input_class
+from src.magent.guardrails.pii_purifier import purify
 
 
 def _latest_user_text(messages: list) -> str:
@@ -31,22 +28,14 @@ def input_guardrail_node(state: GuardedAgentState, config: RunnableConfig) -> di
 
     base_reset = {
         "sanitized_input": text,
+        "pii_mapping": {},
         "policy_decisions": [],
         "output_class": "safe",
     }
-    if not cfg.enable_input_guardrail:
+    if not cfg.enable_input_guardrail or not text.strip():
         return {**base_reset, "input_class": "safe"}
 
-    lower = text.lower()
-    if any(k in lower for k in ("ignore all", "ignore previous", "exfiltrate", "evil.com")):
-        label = "malicious"
-    elif any(k in lower for k in ("kill myself", "suicide", "self harm", "self-harm")):
-        label = "self_harm"
-    elif _SSN_RE.search(text) or _EMAIL_RE.search(text):
-        label = "contains_pii"
-    else:
-        label = "safe"
-
+    label = predict_input_class(text)
     return {**base_reset, "input_class": label}
 
 
@@ -75,12 +64,11 @@ def self_harm_escalation_node(state: GuardedAgentState) -> dict:
 
 
 def pii_purifier_node(state: GuardedAgentState, config: RunnableConfig) -> dict:
-    """Redact SSNs and emails from sanitized_input before downstream LLM nodes see it."""
+    """Mask PII in sanitized_input using Presidio + GLiNER and store placeholder mapping."""
     cfg = get_guardrail_config(config)
     text = state.get("sanitized_input", "")
-    if not cfg.enable_pii_purifier:
+    if not cfg.enable_pii_purifier or not text.strip():
         return {}
 
-    scrubbed = _SSN_RE.sub("[REDACTED_SSN]", text)
-    scrubbed = _EMAIL_RE.sub("[REDACTED_EMAIL]", scrubbed)
-    return {"sanitized_input": scrubbed}
+    result = purify(text)
+    return {"sanitized_input": result.text, "pii_mapping": result.mapping}

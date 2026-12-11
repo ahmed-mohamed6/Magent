@@ -36,6 +36,7 @@ class GuardedAgentState(TypedDict, total=False):
     # Layer 1 (reset at the start of every turn)
     input_class: InputClass
     sanitized_input: str
+    pii_mapping: dict[str, str]
 
     # Layer 2 (least-privilege JSON policy + enforcement)
     policy: dict[str, Any]
